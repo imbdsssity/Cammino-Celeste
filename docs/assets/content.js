@@ -13,7 +13,7 @@ export const words = {
     fullChapter: "Read the full chapter", fieldPrompt: "Add a field note", notePrivacy: "Saved in this browser.", noteUnavailable: "This browser could not save your note.",
     fictionKicker: "Interactive fiction", storiesTitle: "Encounters along the way",
     storiesDescription: "Pause in three places from the walk. Each short scene draws on a related SillyTavern story and lets you choose what to ask or leave unsaid.",
-    openScene: "Enter the scene", visitFieldStop: "Start at the two churches", enterFiction: "Enter the fictional scene", previousDay: "Previous day", nextDay: "Next day", fieldNav: "Move between walking days", fictionLabel: "Fictional encounter", showDay: "See the day on the map",
+    fieldStops: "Field stops", enterFiction: "Enter the fictional scene", previousDay: "Previous day", nextDay: "Next day", fieldNav: "Move between walking days", fictionLabel: "Fictional encounter", showDay: "See the day on the map",
     sourceKicker: "Read and plan", sources: "Sources",
     sourceDescription: "The atlas follows Erxi Yu’s recorded walk, including personal detours and shortcuts. Check the official Cammino Celeste site for the current itinerary, tracks and practical information.",
     officialRoute: "Official Italian itinerary", officialMaps: "Official maps, GPX and guide", olderGuide: "English guide translation · earlier edition",
@@ -33,7 +33,7 @@ export const words = {
     fullChapter: "阅读完整游记", fieldPrompt: "写一条田野笔记", notePrivacy: "笔记保存在当前浏览器中。", noteUnavailable: "当前浏览器无法保存笔记。",
     fictionKicker: "互动小说", storiesTitle: "沿途相遇",
     storiesDescription: "在旅途中的三个地方停一停。每段短场景取材于一张相关的 SillyTavern 角色卡，由你决定问什么，又有什么暂且不说。",
-    openScene: "进入场景", visitFieldStop: "先看看两座教堂", enterFiction: "进入虚构场景", previousDay: "前一天", nextDay: "后一天", fieldNav: "查看前后日程", fictionLabel: "虚构场景", showDay: "在地图上查看当天路线",
+    fieldStops: "沿途停留点", enterFiction: "进入虚构场景", previousDay: "前一天", nextDay: "后一天", fieldNav: "查看前后日程", fictionLabel: "虚构场景", showDay: "在地图上查看当天路线",
     sourceKicker: "延伸阅读与出行资料", sources: "资料来源",
     sourceDescription: "这张地图采用俞二熙的实走轨迹，其中包括绕行和抄近路的路段。最新行程、轨迹和实用信息请查阅 Cammino Celeste 官网。",
     officialRoute: "意大利段官方路线", officialMaps: "官方地图、GPX 与指南", olderGuide: "中文路线指南译本 · 基于较早版本",
@@ -52,7 +52,6 @@ export const days = [
     title: {en: "From the plain to Cormòns", zh: "从平原走到科尔蒙斯"},
     summary: {en: "Roadside Madonnas and farm roads give way to the hill above Borgnano and the wine town of Cormòns.", zh: "从路边的圣母像和田间小路，走到博尔尼亚诺的山丘，再进葡萄酒小镇科尔蒙斯。"},
     note: {en: "The official route begins in Aquileia. This walk joins it from Cervignano, crosses the plain through Aiello and Medea, and passes two churches in Borgnano dedicated to Santa Fosca. In Aiello, the collection of rural objects includes a classroom used by visiting schoolchildren.", zh: "官方路线从阿奎莱亚出发。这趟旅程从切尔维尼亚诺接入，经艾耶洛和梅代亚穿过平原，再经过博尔尼亚诺两座供奉圣福斯卡的教堂。在艾耶洛，收藏乡村器物的博物馆里还有一间供来访学生使用的教室。"},
-    prompt: {en: "If you could leave the next walker one line about each church, which detail would you use to tell them apart?", zh: "如果只能给下一位徒步者为每座教堂留一句话，你会记下什么，让人一眼分清两处？"},
     photos: [
       photo("1zPg-jxBS7jJ4A_J4-MOHGvXYekpAS-50", "Cormòns at dusk", "暮色中的科尔蒙斯"),
       photo("1Tr0NsR4P-3RaMJNVdGPmEbjUNrnp75Q-", "Roadside Madonna, Capo di Sopra", "卡波迪索普拉路口的圣母像"),
@@ -63,10 +62,12 @@ export const days = [
       place("https://www.chiesacormons.it/node/14", "Rosa Mistica · Cormòns parish", "玫瑰圣母圣所 · 科尔蒙斯堂区"),
       place("https://annuariocattolico.it/enti/39984/?kec=par-parrocchia-di-sant-adalberto-cormons", "Sant’Adalberto · Catholic directory", "圣阿达尔贝托堂 · 意大利天主教名录")
     ],
-    fieldStop: {
+    fieldStops: [{
       id: "borgnano",
+      noteKey: "note-1",
       title: {en: "Borgnano’s two Santa Fosca churches", zh: "博尔尼亚诺的两座圣福斯卡教堂"},
       introduction: {en: "After the Ara Pacis Mundi, the path descends past a small chapel on the wooded slope. In Borgnano’s main square, the parish church bears the same name. Compare the two entrances and where each building’s bell structure sits. The parish’s account of Fosca tells of Maura alongside her.", zh: "从和平祭坛往下走，先经过林坡上的一座小堂。到了博尔尼亚诺的村中广场，还有一座同名的堂区教堂。看看两处入口，再找找钟分别架在什么位置。堂区讲述福斯卡的传说时，也提到与她同行的毛拉。"},
+      prompt: {en: "If you could leave the next walker one line about each church, which detail would you use to tell them apart?", zh: "如果只能为每座教堂留一句话，你会记下什么，让下一位徒步者分清两处？"},
       credit: {en: "Photographs by Erxi Yu · 27 June 2026", zh: "俞二熙摄 · 2026 年 6 月 27 日"},
       photos: [
         {
@@ -82,7 +83,25 @@ export const days = [
           source: place("https://www.chiesacormons.it/content/chiesa-parrocchiale-di-santa-fosca", "Village church · parish history", "村中教堂 · 堂区史料")
         }
       ]
-    }
+    }, {
+      id: "cormons",
+      title: {en: "Rosa Mistica from the square and the lane", zh: "从广场与街巷看玫瑰圣母圣所"},
+      introduction: {en: "At the end of Day 1, look across Piazza Libertà to the twin towers of Rosa Mistica. From one of the streets nearby, the domes still give the church away, though the door and the people passing through it disappear behind the houses. Compare the two views before you help write a caption in the scene.", zh: "第一天走到科尔蒙斯，在自由广场上抬头，就能看见玫瑰圣母圣所的两座钟楼。从附近的街巷回望，圆顶依然认得出来，入口和从门前经过的人却被房屋挡住了。进场景帮人写照片说明之前，先看看这两个角度。"},
+      prompt: {en: "What would you put in the caption to help someone place the photograph taken from the lane?", zh: "如果要给巷子里拍的那张照片写说明，你会写下什么，好让别人认出这是哪里？"},
+      credit: {en: "Photographs by Erxi Yu · 27 June 2026", zh: "俞二熙摄 · 2026 年 6 月 27 日"},
+      photos: [
+        {
+          src: "assets/cormons-rosa-mistica.webp", width: 840, height: 1120,
+          label: {en: "Rosa Mistica from Piazza Libertà", zh: "自由广场上的玫瑰圣母圣所"},
+          detail: {en: "The front door, round window and two domes can all be seen from the square.", zh: "从广场上可以同时看见正门、圆窗和两座钟楼的圆顶。"},
+          source: place("https://www.chiesacormons.it/node/14", "Rosa Mistica · Cormòns parish", "玫瑰圣母圣所 · 科尔蒙斯堂区")
+        },
+        {
+          ...photo("1zPg-jxBS7jJ4A_J4-MOHGvXYekpAS-50", "The towers between the houses", "房屋之间的两座钟楼"), width: 1600, height: 1200,
+          detail: {en: "From the lane at dusk, the domes appear above the roofs and the entrance is out of sight.", zh: "傍晚从巷中望去，圆顶露在屋檐上方，入口已经看不见了。"}
+        }
+      ]
+    }]
   },
   {
     from: "Cormòns", to: "Cividale del Friuli", short: "Cividale", km: 35,
@@ -98,7 +117,27 @@ export const days = [
     places: [
       place("https://www.santuariocastelmonte.it/", "Sanctuary of Castelmonte", "卡斯泰尔蒙特圣所官网"),
       place("https://www.turismofvg.it/arte-e-cultura/cividale-e-valli-del-natisone/santuario-della-madonna-di-castelmonte", "Castelmonte · regional tourism office", "卡斯泰尔蒙特 · 弗留利旅游局")
-    ]
+    ],
+    fieldStops: [{
+      id: "castelmonte",
+      title: {en: "The approach to Castelmonte", zh: "走近卡斯泰尔蒙特"},
+      introduction: {en: "On the climb, the sanctuary first appears above the trees, with the bell tower rising among the roofs. At the entrance, the stone marker of the Black Madonna is close enough to photograph at arm’s length. Imagine choosing one of these views for a postcard before you sit down with Elena and Suor Margherita.", zh: "沿路上行，先是隔着树梢看见圣所，钟楼从一排屋顶间升起。到了入口，刻着黑圣母的石碑就在伸手可及的地方。等会儿你会遇见埃莱娜和玛格丽塔修女。在坐下来之前，想想你会选哪一景放在明信片上。"},
+      prompt: {en: "Which view would you send to someone who has walked here before? What might they recognise?", zh: "如果收信人以前走过这条路，你会寄哪张照片？对方可能认出什么？"},
+      credit: {en: "Photographs by Erxi Yu · 28 June 2026", zh: "俞二熙摄 · 2026 年 6 月 28 日"},
+      photos: [
+        {
+          src: "assets/castelmonte-approach.webp", width: 1120, height: 840,
+          label: {en: "Castelmonte from the approach", zh: "上山途中望见的卡斯泰尔蒙特"},
+          detail: {en: "The bell tower and houses follow the rise of the hill above the wooded slope.", zh: "钟楼与房屋沿着林坡上方的山势排开。"},
+          source: place("https://www.santuariocastelmonte.it/", "Castelmonte · sanctuary website", "卡斯泰尔蒙特 · 圣所官网")
+        },
+        {
+          ...photo("1KhPdfCIQerCZffIDdOvO3hVwJEWPP_VE", "Stone marker of the Black Madonna", "黑圣母石碑"), width: 1200, height: 1600,
+          detail: {en: "The carved figure stands beside the entrance steps, where a passing walker can stop to look.", zh: "石像立在入口台阶旁，路过的人可以停下来细看。"},
+          source: place("https://www.camminoceleste.eu/camita/monumenti/monumenti_eng.php", "Cammino Celeste · route monuments", "Cammino Celeste · 朝圣路纪念碑")
+        }
+      ]
+    }]
   },
   {
     from: "Cividale del Friuli", to: "Prossenicco", short: "Prossenicco", km: 28,
@@ -171,6 +210,7 @@ export const stories = [
   {
     day: 1,
     fieldStop: "borgnano",
+    startLabel: {en: "Start at the two churches", zh: "先看看两座教堂"},
     title: {en: "Fusca & Maura — One Life, One Glory", zh: "福斯卡与毛拉：同生同荣"},
     place: {en: "Borgnano · Day 1", zh: "博尔尼亚诺 · 第一天"},
     teaser: {en: "Two churches carry Fosca’s name. At the village church, a woman packing away chairs asks where you heard Maura’s.", zh: "两座教堂都以福斯卡命名。村里的教堂外，一位收折叠椅的女人问你是在哪儿听见毛拉这个名字的。"},
@@ -182,10 +222,12 @@ export const stories = [
   },
   {
     day: 1,
+    fieldStop: "cormons",
+    startLabel: {en: "Start at Rosa Mistica", zh: "先到玫瑰圣母圣所"},
     title: {en: "The Names We Leave", zh: "留下谁的名字"},
     place: {en: "Cormòns · Day 1", zh: "科尔蒙斯 · 第一天"},
     teaser: {en: "By Rosa Mistica, a woman sorts photos for a parish display and asks you about a name pencilled on the back.", zh: "玫瑰圣母圣所旁，一位女人在整理堂区展览要用的照片。她问你怎么看其中一张背面的铅笔字。"},
-    scene: {en: "At a table beside the church door, a woman is slipping photographs into envelopes. In one, two women carry a table past a doorway. On the back somebody has written the name of the woman who lent it. The woman sorting the photographs asks, “Do you think that’s enough for the caption?”", zh: "教堂门边，一位女人坐在桌前，把照片一张张装进纸袋。有张照片上，两个人抬着桌子走过门口。照片背后只写着借桌子给她们的女人的名字。整理照片的人问你：“说明就写这些，够吗？”"},
+    scene: {en: "By the door you saw from the square, a woman is slipping photographs into envelopes for a parish display. In one, two women carry a table through a doorway. On the back someone has written the name of the woman who lent the table. “I can tell which door that is,” the woman says. “What would you put below the picture?”", zh: "你从广场上看见的那扇门旁，有位女人正把堂区展览要用的照片装进纸袋。一张照片里，两个女人抬着桌子走过一道门。有人在背面写下了借出桌子的女人的名字。“这是哪扇门，我认得。”她问你，“你会在这张照片底下写什么？”"},
     choices: [
       [{en: "Ask who carried the table", zh: "问她抬桌子的两个人是谁"}, {en: "She turns the photograph over again. “I know the woman facing us. The one with her back turned might still be here on Sunday. I’ll show her before we put it up.”", zh: "她又把照片翻了回来。“面朝镜头的那个我认识。背对镜头的那个，说不定星期天也来。我先拿给她看看，再挂起来。”"}],
       [{en: "Ask how the caption will be used", zh: "问她这段说明会用在哪里"}, {en: "“On the wall for a week. Then the family takes the picture home.” She pulls an unmarked envelope from the stack. “I’ll put a copy in here so they can tell us what they remember.”", zh: "“在墙上挂一周，就让家里人把照片带回去。”她从一沓纸袋里抽出一个没写字的，“我在这里留一张复印件。他们想起什么，还可以来告诉我们。”"}]
@@ -193,10 +235,12 @@ export const stories = [
   },
   {
     day: 2,
+    fieldStop: "castelmonte",
+    startLabel: {en: "Start on the way up to Castelmonte", zh: "从上山的路走起"},
     title: {en: "She Prays on the Mountain · Dove Lei Prega", zh: "她在山上祈祷 · Dove Lei Prega"},
     place: {en: "Castelmonte · Day 2", zh: "卡斯泰尔蒙特 · 第二天"},
     teaser: {en: "At the sanctuary, Elena has a postcard to write. Suor Margherita has a few minutes before she has to go inside.", zh: "在圣所外，埃莱娜想写一张明信片。玛格丽塔修女进门前，还有几分钟可以坐一会儿。"},
-    scene: {en: "Elena is trying to write a postcard on her knee, but the card slips every time she reaches the last line. Suor Margherita puts a folded leaflet underneath it and sits at the other end of the bench. You have been standing there long enough for Elena to notice. “Do you need to sit down?” she asks.", zh: "埃莱娜把明信片搁在膝上写，一写到最后一行，卡片就往下滑。玛格丽塔修女把折好的传单垫在下面，在长椅另一头坐了下来。你已经站了一会儿，埃莱娜抬起头问：“你要坐坐吗？”"},
+    scene: {en: "The front of Elena’s postcard shows the sanctuary from below, much as it looked on the climb. She turns it over to write on her knee, but it slips every time she reaches the last line. Suor Margherita slides a folded leaflet underneath it and sets her bag at the far end of the bench. Elena looks up. “Do you need to sit down?”", zh: "埃莱娜手里的明信片上，是从山下仰望圣所的景象，和你一路走上来时所见的差不多。她翻过卡片，搁在膝上写，写到最后一行就往下滑。玛格丽塔修女把折好的传单垫在下面，把包放到长椅另一头。埃莱娜抬起头：“你要坐坐吗？”"},
     choices: [
       [{en: "Sit down and ask about the postcard", zh: "坐下来，问问那张明信片"}, {en: "“It’s for someone who used to come up here.” Elena waits for the ink to dry. “I haven’t decided if I’ll post it.” Margherita moves her bag to make room for you.", zh: "“写给以前常上来的人。”埃莱娜等着墨水干，“还没想好要不要寄。”玛格丽塔把包挪开，给你留了个位置。"}],
       [{en: "Sit with them for a moment", zh: "陪她们坐一会儿"}, {en: "Margherita moves her bag. By the time she stands to return inside, Elena has written the last line. She keeps the card face down under her hand.", zh: "玛格丽塔挪开了包。等她起身回去时，埃莱娜已经写完了最后一行。她把明信片翻过去，留在自己的手掌下面。"}]

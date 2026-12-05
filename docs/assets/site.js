@@ -23,6 +23,7 @@ function savePreference(key, value) {
 
 const savedLanguage = readPreference("language") === "zh" ? "zh" : "en";
 const systemTheme = matchMedia("(prefers-color-scheme: dark)");
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 let language = savedLanguage;
 let theme = readPreference("theme") === "dark" ? "dark" : "light";
 if (readPreference("theme") === null && systemTheme.matches) theme = "dark";
@@ -33,10 +34,12 @@ let routeError = false;
 function readUrl() {
   const query = new URLSearchParams(location.search);
   const day = Number(query.get("day"));
-  currentDay = Number.isInteger(day) && day >= 1 && day <= days.length ? day : 1;
+  const dayForStop = days.findIndex(({fieldStops}) => fieldStops?.some(({id}) => location.hash === `#${id}`)) + 1;
+  const requestedDay = Number.isInteger(day) && day >= 1 && day <= days.length ? day : 0;
+  currentDay = requestedDay || dayForStop || 1;
   const requestedLanguage = query.get("lang");
   language = ["en", "zh"].includes(requestedLanguage) ? requestedLanguage : savedLanguage;
-  return query.has("day");
+  return Boolean(requestedDay || dayForStop);
 }
 
 function urlFor(day, anchor = location.hash) {
@@ -58,6 +61,32 @@ function link(url, label) {
   const element = make("a", {className: "text-link", text: label + " ↗"});
   element.href = url;
   return element;
+}
+
+function slideIn(element, x, y) {
+  if (reducedMotion.matches || !element?.animate) return;
+  element.getAnimations().filter(({id}) => id === "cammino-slide").forEach((animation) => animation.cancel());
+  const animation = element.animate([
+    {transform: `translate(${x}px, ${y}px)`, opacity: .55},
+    {transform: "translate(0, 0)", opacity: 1}
+  ], {duration: 320, easing: "cubic-bezier(.2,.72,.28,1)"});
+  animation.id = "cammino-slide";
+}
+
+function fieldStopLink(day, id, label, className) {
+  const anchor = `#${id}`;
+  const action = make("a", {className, text: label});
+  action.href = urlFor(day, anchor);
+  action.addEventListener("click", (event) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    selectDay(day, anchor);
+    const heading = $(id);
+    heading.focus({preventScroll: true});
+    heading.scrollIntoView();
+    slideIn(heading.closest(".field-stop").querySelector(".field-stop-gallery"), 0, 12);
+  });
+  return action;
 }
 
 function dayLabel(day) {
@@ -101,7 +130,7 @@ function renderDayList() {
     anchor.addEventListener("click", (event) => {
       if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
-      selectDay(day);
+      selectDay(day, "#route");
     });
     return anchor;
   });
@@ -147,15 +176,9 @@ function photoFigure(photo) {
   return figure;
 }
 
-function sceneButton(story, label, className) {
-  const button = make("button", {className, text: label});
-  button.type = "button";
-  button.addEventListener("click", () => showScene(story));
-  return button;
-}
-
-function renderFieldStop(stop, fieldNote, story) {
+function renderFieldStop(stop) {
   const section = make("section", {className: "field-stop"});
+  section.dataset.place = stop.id;
   const heading = make("h3", {text: localized(stop.title)});
   heading.id = stop.id;
   heading.tabIndex = -1;
@@ -164,15 +187,36 @@ function renderFieldStop(stop, fieldNote, story) {
   const photos = make("div", {className: "gallery field-stop-gallery"});
   photos.append(...stop.photos.map(photoFigure));
   const actions = make("div", {className: "field-copy field-stop-actions"});
-  actions.append(fieldNote);
-  if (story) actions.append(sceneButton(story, phrase("enterFiction"), "button"));
+  const story = stories.find(({fieldStop}) => fieldStop === stop.id);
+  const enter = make("button", {className: "button", text: phrase("enterFiction")});
+  enter.type = "button";
+  enter.addEventListener("click", () => showScene(story));
+  actions.append(renderNotebook(stop.prompt, stop.noteKey ?? `note-${stop.id}`), enter);
   section.append(heading, introduction, photos,
     make("p", {className: "photo-credit", text: localized(stop.credit)}), actions);
   return section;
 }
 
+function renderNotebook(prompt, storageKey) {
+  const notebook = make("details");
+  const summary = make("summary", {text: phrase("fieldPrompt")});
+  const label = make("label", {text: localized(prompt)});
+  const input = make("textarea");
+  input.maxLength = 3000;
+  input.value = readPreference(storageKey) ?? "";
+  const status = make("p", {text: phrase("notePrivacy")});
+  status.setAttribute("aria-live", "polite");
+  input.addEventListener("input", () => {
+    if (!savePreference(storageKey, input.value)) status.textContent = phrase("noteUnavailable");
+  });
+  label.append(input);
+  notebook.append(summary, label, status);
+  return notebook;
+}
+
 function renderFieldNotes() {
   const stage = days[currentDay - 1];
+  const stops = stage.fieldStops ?? [];
   const copy = make("div", {className: "field-copy"});
   const heading = make("h3", {text: journey(stage)});
   heading.id = "field-day-title";
@@ -194,40 +238,25 @@ function renderFieldNotes() {
     copy.append(list);
   }
 
-  const fieldNote = make("details");
-  const noteSummary = make("summary", {text: phrase("fieldPrompt")});
-  const label = make("label", {text: localized(stage.prompt)});
-  const input = make("textarea");
-  const storageKey = `note-${currentDay}`;
-  input.maxLength = 3000;
-  input.value = readPreference(storageKey) ?? "";
-  const status = make("p", {text: phrase("notePrivacy")});
-  status.setAttribute("aria-live", "polite");
-  input.addEventListener("input", () => {
-    if (!savePreference(storageKey, input.value)) status.textContent = phrase("noteUnavailable");
-  });
-  label.append(input);
-  fieldNote.append(noteSummary, label, status);
-  if (!stage.fieldStop) copy.append(fieldNote);
-
-  const localStories = stories.filter(({day}) => day === currentDay);
-  const relatedStories = localStories.filter(({fieldStop}) => !fieldStop);
-  if (relatedStories.length) {
-    const related = make("div", {className: "related-stories"});
-    related.append(make("p", {className: "eyebrow section-kicker", text: phrase("fictionKicker")}));
-    relatedStories.forEach((story) => related.append(sceneButton(story, localized(story.title), "text-link")));
-    copy.append(related);
+  if (stops.length) {
+    const index = make("nav", {className: "stop-index"});
+    index.setAttribute("aria-label", phrase("fieldStops"));
+    index.append(make("p", {className: "eyebrow section-kicker", text: phrase("fieldStops")}));
+    const list = make("ul");
+    for (const {id, title} of stops) {
+      const item = make("li");
+      item.append(fieldStopLink(currentDay, id, localized(title), "text-link"));
+      list.append(item);
+    }
+    index.append(list);
+    copy.append(index);
   }
+  if (stage.prompt) copy.append(renderNotebook(stage.prompt, `note-${currentDay}`));
 
   const gallery = make("div", {className: "gallery"});
   gallery.append(...stage.photos.map(photoFigure));
   const content = make("div", {className: "field-grid"});
   content.append(copy, gallery);
-  const sections = [content];
-  if (stage.fieldStop) {
-    const story = localStories.find(({fieldStop}) => fieldStop === stage.fieldStop.id);
-    sections.push(renderFieldStop(stage.fieldStop, fieldNote, story));
-  }
   const adjacentDays = make("nav", {className: "field-nav"});
   adjacentDays.setAttribute("aria-label", phrase("fieldNav"));
   for (const [day, label, direction] of [[currentDay - 1, "previousDay", "prev"], [currentDay + 1, "nextDay", "next"]]) {
@@ -244,7 +273,7 @@ function renderFieldNotes() {
     });
     adjacentDays.append(navLink);
   }
-  $("field-content").replaceChildren(...sections, adjacentDays);
+  $("field-content").replaceChildren(content, ...stops.map(renderFieldStop), adjacentDays);
 }
 
 let dialogOpener;
@@ -299,28 +328,25 @@ function showScene(story) {
 function renderStories() {
   const cards = stories.map((story) => {
     const card = make("article", {className: "story-card"});
-    let action;
-    if (story.fieldStop) {
-      const anchor = `#${story.fieldStop}`;
-      action = make("a", {className: "button", text: phrase("visitFieldStop")});
-      action.href = urlFor(story.day, anchor);
-      action.addEventListener("click", (event) => {
-        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-        event.preventDefault();
-        selectDay(story.day, anchor);
-        const heading = $(story.fieldStop);
-        heading.focus({preventScroll: true});
-        heading.scrollIntoView();
-      });
-    } else {
-      action = sceneButton(story, phrase("openScene"), "button");
-    }
-    card.append(
+    card.dataset.place = story.fieldStop;
+    const stop = days[story.day - 1].fieldStops.find(({id}) => id === story.fieldStop);
+    const cover = stop.photos[0];
+    const photo = make("img");
+    photo.src = cover.src;
+    photo.alt = "";
+    photo.loading = "lazy";
+    photo.width = cover.width;
+    photo.height = cover.height;
+    const frame = make("div", {className: "story-image"});
+    frame.append(photo);
+    const copy = make("div", {className: "story-copy"});
+    copy.append(
       make("p", {className: "eyebrow section-kicker", text: localized(story.place)}),
       make("h3", {text: localized(story.title)}),
       make("p", {text: localized(story.teaser)}),
-      action
+      fieldStopLink(story.day, stop.id, localized(story.startLabel), "button")
     );
+    card.append(frame, copy);
     return card;
   });
   $("story-list").replaceChildren(...cards);
@@ -396,7 +422,7 @@ function showMap(overview) {
   map.fitBounds(currentBounds, {padding: [32, 30], maxZoom: overview ? 12 : 13, animate: false});
   traces.forEach((trace, index) => {
     const active = index + 1 === currentDay;
-    trace.setStyle({color: active ? "#974d2e" : "#44674e", opacity: active ? 1 : .73, weight: active ? 5 : 3});
+    trace.setStyle({color: active ? "#974968" : "#465e89", opacity: active ? 1 : .78, weight: active ? 5 : 3});
     if (active) trace.bringToFront();
     markers[index].getElement().classList.toggle("is-active", active);
   });
@@ -411,10 +437,10 @@ async function loadMap(focusDay) {
     const leaflet = window.L;
     if (data.length !== days.length || !leaflet) throw new Error("Route layers unavailable");
     const map = leaflet.map($("map"), {scrollWheelZoom: false, maxZoom: 18});
-    const traces = data.map(({lines}, index) => leaflet.polyline(lines).addTo(map).on("click", () => selectDay(index + 1)));
+    const traces = data.map(({lines}, index) => leaflet.polyline(lines).addTo(map).on("click", () => selectDay(index + 1, "#route")));
     const markers = data.map(({lines}, index) => {
       const icon = leaflet.divIcon({className: "day-pin", html: String(index + 1), iconSize: [27, 27]});
-      return leaflet.marker(lines[0][0], {icon, alt: days[index].from}).addTo(map).on("click", () => selectDay(index + 1));
+      return leaflet.marker(lines[0][0], {icon, alt: days[index].from}).addTo(map).on("click", () => selectDay(index + 1, "#route"));
     });
     const bounds = leaflet.featureGroup(traces).getBounds();
     mapState = {data, map, traces, markers, bounds, overview: !focusDay, missingTiles: false};
@@ -459,10 +485,15 @@ function renderCurrentDay() {
 }
 
 function selectDay(day, anchor) {
+  const direction = Math.sign(day - currentDay);
   currentDay = day;
   const nextUrl = urlFor(day, anchor);
   if (nextUrl.href !== location.href) history.pushState(null, "", nextUrl);
-  renderCurrentDay();
+  if (direction) {
+    renderCurrentDay();
+    const content = document.querySelector(anchor === "#field-notes" ? ".field-grid" : ".day-card-body");
+    slideIn(content, direction * 12, 0);
+  }
   showMap(false);
 }
 
@@ -491,16 +522,19 @@ $("theme").addEventListener("click", () => {
 
 $("map-reset").disabled = true;
 $("map-reset").addEventListener("click", () => showMap(true));
+function restoreFieldStop() {
+  const stop = days[currentDay - 1].fieldStops?.find(({id}) => location.hash === `#${id}`);
+  if (stop) requestAnimationFrame(() => $(stop.id)?.scrollIntoView({behavior: "instant"}));
+}
+
 window.addEventListener("popstate", () => {
   const focusDay = readUrl();
   renderPage();
   showMap(!focusDay);
+  restoreFieldStop();
 });
 
 const focusDay = readUrl();
 renderPage();
-const fieldStop = days[currentDay - 1].fieldStop;
-if (fieldStop && location.hash === `#${fieldStop.id}`) {
-  requestAnimationFrame(() => $(fieldStop.id).scrollIntoView());
-}
+restoreFieldStop();
 loadMap(focusDay);
