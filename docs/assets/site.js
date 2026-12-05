@@ -146,10 +146,13 @@ function photoFigure(photo) {
 function renderFieldNotes() {
   const stage = days[currentDay - 1];
   const copy = make("div", {className: "field-copy"});
+  const heading = make("h3", {text: journey(stage)});
+  heading.id = "field-day-title";
+  heading.tabIndex = -1;
   const travelUrl = `https://www.erxiyu.com/${language === "zh" ? "zh/" : ""}travel/cammino-celeste-day-${currentDay}/`;
   copy.append(
     make("p", {className: "eyebrow section-kicker", text: dayLabel(currentDay)}),
-    make("h3", {text: journey(stage)}),
+    heading,
     make("p", {text: localized(stage.note)}),
     link(travelUrl, phrase("fullChapter"))
   );
@@ -179,11 +182,40 @@ function renderFieldNotes() {
   fieldNote.append(noteSummary, label, status);
   copy.append(fieldNote);
 
+  const localStories = stories.filter(({day}) => day === currentDay);
+  if (localStories.length) {
+    const related = make("div", {className: "related-stories"});
+    related.append(make("p", {className: "eyebrow section-kicker", text: phrase("fictionKicker")}));
+    localStories.forEach((story) => {
+      const button = make("button", {className: "text-link", text: localized(story.title)});
+      button.type = "button";
+      button.addEventListener("click", () => showScene(story));
+      related.append(button);
+    });
+    copy.append(related);
+  }
+
   const gallery = make("div", {className: "gallery"});
   gallery.append(...stage.photos.map(photoFigure));
   const content = make("div", {className: "field-grid"});
   content.append(copy, gallery);
-  $("field-content").replaceChildren(content);
+  const adjacentDays = make("nav", {className: "field-nav"});
+  adjacentDays.setAttribute("aria-label", phrase("fieldNav"));
+  for (const [day, label, direction] of [[currentDay - 1, "previousDay", "prev"], [currentDay + 1, "nextDay", "next"]]) {
+    if (!days[day - 1]) continue;
+    const navLink = make("a", {className: "text-link", text: `${phrase(label)} · ${days[day - 1].short}`});
+    navLink.rel = direction;
+    navLink.href = urlFor(day, "#field-notes");
+    navLink.addEventListener("click", (event) => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      selectDay(day, "#field-notes");
+      $("field-day-title").focus({preventScroll: true});
+      $("field-notes").scrollIntoView();
+    });
+    adjacentDays.append(navLink);
+  }
+  $("field-content").replaceChildren(content, adjacentDays);
 }
 
 let dialogOpener;
