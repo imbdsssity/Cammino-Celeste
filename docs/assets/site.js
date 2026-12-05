@@ -127,8 +127,8 @@ function photoFigure(photo) {
   image.src = photo.src;
   image.alt = "";
   image.loading = "lazy";
-  image.width = 360;
-  image.height = 320;
+  image.width = photo.width ?? 360;
+  image.height = photo.height ?? 320;
   const button = make("button");
   button.type = "button";
   button.setAttribute("aria-label", caption);
@@ -136,11 +136,39 @@ function photoFigure(photo) {
   button.addEventListener("click", () => {
     const full = make("img");
     full.src = photo.src;
-    full.alt = caption;
+    full.alt = localized(photo.detail ?? photo.label);
     showDialog(caption, full);
   });
-  figure.append(button, make("figcaption", {text: caption}));
+  const legend = make("figcaption");
+  legend.append(make("span", {className: "photo-title", text: caption}));
+  if (photo.detail) legend.append(make("span", {className: "photo-detail", text: localized(photo.detail)}));
+  if (photo.source) legend.append(link(photo.source.url, localized(photo.source.label)));
+  figure.append(button, legend);
   return figure;
+}
+
+function sceneButton(story, label, className) {
+  const button = make("button", {className, text: label});
+  button.type = "button";
+  button.addEventListener("click", () => showScene(story));
+  return button;
+}
+
+function renderFieldStop(stop, fieldNote, story) {
+  const section = make("section", {className: "field-stop"});
+  const heading = make("h3", {text: localized(stop.title)});
+  heading.id = stop.id;
+  heading.tabIndex = -1;
+  section.setAttribute("aria-labelledby", heading.id);
+  const introduction = make("p", {className: "field-stop-intro", text: localized(stop.introduction)});
+  const photos = make("div", {className: "gallery field-stop-gallery"});
+  photos.append(...stop.photos.map(photoFigure));
+  const actions = make("div", {className: "field-copy field-stop-actions"});
+  actions.append(fieldNote);
+  if (story) actions.append(sceneButton(story, phrase("enterFiction"), "button"));
+  section.append(heading, introduction, photos,
+    make("p", {className: "photo-credit", text: localized(stop.credit)}), actions);
+  return section;
 }
 
 function renderFieldNotes() {
@@ -180,18 +208,14 @@ function renderFieldNotes() {
   });
   label.append(input);
   fieldNote.append(noteSummary, label, status);
-  copy.append(fieldNote);
+  if (!stage.fieldStop) copy.append(fieldNote);
 
   const localStories = stories.filter(({day}) => day === currentDay);
-  if (localStories.length) {
+  const relatedStories = localStories.filter(({fieldStop}) => !fieldStop);
+  if (relatedStories.length) {
     const related = make("div", {className: "related-stories"});
     related.append(make("p", {className: "eyebrow section-kicker", text: phrase("fictionKicker")}));
-    localStories.forEach((story) => {
-      const button = make("button", {className: "text-link", text: localized(story.title)});
-      button.type = "button";
-      button.addEventListener("click", () => showScene(story));
-      related.append(button);
-    });
+    relatedStories.forEach((story) => related.append(sceneButton(story, localized(story.title), "text-link")));
     copy.append(related);
   }
 
@@ -199,6 +223,11 @@ function renderFieldNotes() {
   gallery.append(...stage.photos.map(photoFigure));
   const content = make("div", {className: "field-grid"});
   content.append(copy, gallery);
+  const sections = [content];
+  if (stage.fieldStop) {
+    const story = localStories.find(({fieldStop}) => fieldStop === stage.fieldStop.id);
+    sections.push(renderFieldStop(stage.fieldStop, fieldNote, story));
+  }
   const adjacentDays = make("nav", {className: "field-nav"});
   adjacentDays.setAttribute("aria-label", phrase("fieldNav"));
   for (const [day, label, direction] of [[currentDay - 1, "previousDay", "prev"], [currentDay + 1, "nextDay", "next"]]) {
@@ -215,7 +244,7 @@ function renderFieldNotes() {
     });
     adjacentDays.append(navLink);
   }
-  $("field-content").replaceChildren(content, adjacentDays);
+  $("field-content").replaceChildren(...sections, adjacentDays);
 }
 
 let dialogOpener;
@@ -270,14 +299,27 @@ function showScene(story) {
 function renderStories() {
   const cards = stories.map((story) => {
     const card = make("article", {className: "story-card"});
-    const button = make("button", {className: "button", text: phrase("openScene")});
-    button.type = "button";
-    button.addEventListener("click", () => showScene(story));
+    let action;
+    if (story.fieldStop) {
+      const anchor = `#${story.fieldStop}`;
+      action = make("a", {className: "button", text: phrase("visitFieldStop")});
+      action.href = urlFor(story.day, anchor);
+      action.addEventListener("click", (event) => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        selectDay(story.day, anchor);
+        const heading = $(story.fieldStop);
+        heading.focus({preventScroll: true});
+        heading.scrollIntoView();
+      });
+    } else {
+      action = sceneButton(story, phrase("openScene"), "button");
+    }
     card.append(
       make("p", {className: "eyebrow section-kicker", text: localized(story.place)}),
       make("h3", {text: localized(story.title)}),
       make("p", {text: localized(story.teaser)}),
-      button
+      action
     );
     return card;
   });
@@ -457,4 +499,8 @@ window.addEventListener("popstate", () => {
 
 const focusDay = readUrl();
 renderPage();
+const fieldStop = days[currentDay - 1].fieldStop;
+if (fieldStop && location.hash === `#${fieldStop.id}`) {
+  requestAnimationFrame(() => $(fieldStop.id).scrollIntoView());
+}
 loadMap(focusDay);

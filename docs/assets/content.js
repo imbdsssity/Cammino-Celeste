@@ -13,7 +13,7 @@ export const words = {
     fullChapter: "Read the full chapter", fieldPrompt: "Add a field note", notePrivacy: "Saved in this browser.", noteUnavailable: "This browser could not save your note.",
     fictionKicker: "Interactive fiction", storiesTitle: "Encounters along the way",
     storiesDescription: "Pause in three places from the walk. Each short scene draws on a related SillyTavern story and lets you choose what to ask or leave unsaid.",
-    openScene: "Enter the scene", previousDay: "Previous day", nextDay: "Next day", fieldNav: "Move between walking days", fictionLabel: "Fictional encounter", showDay: "See the day on the map",
+    openScene: "Enter the scene", visitFieldStop: "Start at the two churches", enterFiction: "Enter the fictional scene", previousDay: "Previous day", nextDay: "Next day", fieldNav: "Move between walking days", fictionLabel: "Fictional encounter", showDay: "See the day on the map",
     sourceKicker: "Read and plan", sources: "Sources",
     sourceDescription: "The atlas follows Erxi Yu’s recorded walk, including personal detours and shortcuts. Check the official Cammino Celeste site for the current itinerary, tracks and practical information.",
     officialRoute: "Official Italian itinerary", officialMaps: "Official maps, GPX and guide", olderGuide: "English guide translation · earlier edition",
@@ -33,7 +33,7 @@ export const words = {
     fullChapter: "阅读完整游记", fieldPrompt: "写一条田野笔记", notePrivacy: "笔记保存在当前浏览器中。", noteUnavailable: "当前浏览器无法保存笔记。",
     fictionKicker: "互动小说", storiesTitle: "沿途相遇",
     storiesDescription: "在旅途中的三个地方停一停。每段短场景取材于一张相关的 SillyTavern 角色卡，由你决定问什么，又有什么暂且不说。",
-    openScene: "进入场景", previousDay: "前一天", nextDay: "后一天", fieldNav: "查看前后日程", fictionLabel: "虚构场景", showDay: "在地图上查看当天路线",
+    openScene: "进入场景", visitFieldStop: "先看看两座教堂", enterFiction: "进入虚构场景", previousDay: "前一天", nextDay: "后一天", fieldNav: "查看前后日程", fictionLabel: "虚构场景", showDay: "在地图上查看当天路线",
     sourceKicker: "延伸阅读与出行资料", sources: "资料来源",
     sourceDescription: "这张地图采用俞二熙的实走轨迹，其中包括绕行和抄近路的路段。最新行程、轨迹和实用信息请查阅 Cammino Celeste 官网。",
     officialRoute: "意大利段官方路线", officialMaps: "官方地图、GPX 与指南", olderGuide: "中文路线指南译本 · 基于较早版本",
@@ -52,7 +52,7 @@ export const days = [
     title: {en: "From the plain to Cormòns", zh: "从平原走到科尔蒙斯"},
     summary: {en: "Roadside Madonnas and farm roads give way to the hill above Borgnano and the wine town of Cormòns.", zh: "从路边的圣母像和田间小路，走到博尔尼亚诺的山丘，再进葡萄酒小镇科尔蒙斯。"},
     note: {en: "The official route begins in Aquileia. This walk joins it from Cervignano, crosses the plain through Aiello and Medea, and passes two churches in Borgnano dedicated to Santa Fosca. In Aiello, the collection of rural objects includes a classroom used by visiting schoolchildren.", zh: "官方路线从阿奎莱亚出发。这趟旅程从切尔维尼亚诺接入，经艾耶洛和梅代亚穿过平原，再经过博尔尼亚诺两座供奉圣福斯卡的教堂。在艾耶洛，收藏乡村器物的博物馆里还有一间供来访学生使用的教室。"},
-    prompt: {en: "What would you record so someone could tell the two Santa Fosca churches apart?", zh: "你会记下什么，好让后来的人分清这两座圣福斯卡教堂？"},
+    prompt: {en: "If you could leave the next walker one line about each church, which detail would you use to tell them apart?", zh: "如果只能给下一位徒步者为每座教堂留一句话，你会记下什么，让人一眼分清两处？"},
     photos: [
       photo("1zPg-jxBS7jJ4A_J4-MOHGvXYekpAS-50", "Cormòns at dusk", "暮色中的科尔蒙斯"),
       photo("1Tr0NsR4P-3RaMJNVdGPmEbjUNrnp75Q-", "Roadside Madonna, Capo di Sopra", "卡波迪索普拉路口的圣母像"),
@@ -62,7 +62,27 @@ export const days = [
       place("https://www.chiesacormons.it/content/parrocchia-di-borgnano", "Santa Fosca churches · Borgnano parish", "圣福斯卡教堂 · 博尔尼亚诺堂区"),
       place("https://www.chiesacormons.it/node/14", "Rosa Mistica · Cormòns parish", "玫瑰圣母圣所 · 科尔蒙斯堂区"),
       place("https://annuariocattolico.it/enti/39984/?kec=par-parrocchia-di-sant-adalberto-cormons", "Sant’Adalberto · Catholic directory", "圣阿达尔贝托堂 · 意大利天主教名录")
-    ]
+    ],
+    fieldStop: {
+      id: "borgnano",
+      title: {en: "Borgnano’s two Santa Fosca churches", zh: "博尔尼亚诺的两座圣福斯卡教堂"},
+      introduction: {en: "After the Ara Pacis Mundi, the path descends past a small chapel on the wooded slope. In Borgnano’s main square, the parish church bears the same name. Compare the two entrances and where each building’s bell structure sits. The parish’s account of Fosca tells of Maura alongside her.", zh: "从和平祭坛往下走，先经过林坡上的一座小堂。到了博尔尼亚诺的村中广场，还有一座同名的堂区教堂。看看两处入口，再找找钟分别架在什么位置。堂区讲述福斯卡的传说时，也提到与她同行的毛拉。"},
+      credit: {en: "Photographs by Erxi Yu · 27 June 2026", zh: "俞二熙摄 · 2026 年 6 月 27 日"},
+      photos: [
+        {
+          src: "assets/borgnano-santa-fosca-hill.webp", width: 900, height: 1200,
+          label: {en: "Chiesetta di Santa Fosca sul colle", zh: "山上的圣福斯卡小堂"},
+          detail: {en: "Two trees frame the low porch. The bell gable rises straight from the roof.", zh: "两棵树夹着低矮的门廊，钟墙从屋脊上伸出。"},
+          source: place("https://www.chiesacormons.it/content/chiesetta-di-santa-fosca-sul-colle", "Hill chapel · parish history", "山上小堂 · 堂区史料")
+        },
+        {
+          src: "assets/borgnano-santa-fosca-parish.webp", width: 900, height: 1200,
+          label: {en: "Chiesa Parrocchiale di Santa Fosca", zh: "村里的圣福斯卡堂区教堂"},
+          detail: {en: "Stone steps lead up to the decorated façade. The square bell tower stands to its left.", zh: "几级石阶通向有浮饰的正立面，方形钟楼立在左侧。"},
+          source: place("https://www.chiesacormons.it/content/chiesa-parrocchiale-di-santa-fosca", "Village church · parish history", "村中教堂 · 堂区史料")
+        }
+      ]
+    }
   },
   {
     from: "Cormòns", to: "Cividale del Friuli", short: "Cividale", km: 35,
@@ -150,13 +170,14 @@ export const days = [
 export const stories = [
   {
     day: 1,
+    fieldStop: "borgnano",
     title: {en: "Fusca & Maura — One Life, One Glory", zh: "福斯卡与毛拉：同生同荣"},
     place: {en: "Borgnano · Day 1", zh: "博尔尼亚诺 · 第一天"},
-    teaser: {en: "Two churches carry Fosca’s name. A woman at the foot of the hill asks what you found out about Maura.", zh: "两座教堂都以福斯卡命名。山脚下，一位女人问你打听到了多少关于毛拉的事。"},
-    scene: {en: "Near the village church, a woman stacks folding chairs against a wall. She sees the two church names in your notebook and asks whether you climbed to the one on the hill. When you turn the page, she notices that you have written Maura beside Fosca. “Where did you hear her name?”", zh: "村里的教堂外，一位女人正把折叠椅叠在墙边。她看见你笔记本上的两座教堂，问你有没有爬上山去看那一座。你翻了一页，她发现你在福斯卡旁边也写了毛拉。她问：“你在哪儿听过这个名字？”"},
+    teaser: {en: "Two churches carry Fosca’s name. At the village church, a woman packing away chairs asks where you heard Maura’s.", zh: "两座教堂都以福斯卡命名。村里的教堂外，一位收折叠椅的女人问你是在哪儿听见毛拉这个名字的。"},
+    scene: {en: "A woman is folding chairs by the stone steps of the parish church. You mention that you passed Santa Fosca on your way into the village. She glances toward the hill. “The one with the little porch?” When you ask about Maura, she rests the next chair against her knee. “Where did you hear her name?”", zh: "堂区教堂的石阶旁，一位女人正收起折叠椅。你提到进村前经过了圣福斯卡教堂，她朝山上看了一眼。“有个小门廊的那座？”你问起毛拉时，她把手里的椅子靠在膝上。“你在哪儿听过这个名字？”"},
     choices: [
-      [{en: "Ask who tells Maura’s story", zh: "问她是谁在讲毛拉的故事"}, {en: "She balances the last chair on the stack. “My aunt did, when she had someone to walk up with.” She says your question again, as if trying it out before passing it on.", zh: "她把最后一把椅子在顶上放稳。“我姨妈会讲。得有人陪她一起上山的时候。”她把你的问题又念了一遍，像是在试着怎么转述给别人。"}],
-      [{en: "Show her the names as you wrote them", zh: "给她看你是怎么记下名字的"}, {en: "She reads both names, then points to the empty line below them. “Write where you were when you heard it. By next year you’ll be sure it was somewhere else.”", zh: "她读过两个名字，指了指下面空着的一行。“把你听见这名字的地方也写上。过一年，你准觉得是在别处听的。”"}]
+      [{en: "Ask who told the story on the way up", zh: "问她以前是谁在上山路上讲这个故事"}, {en: "“My aunt. She used to stop under the trees to catch her breath. That’s about where she’d get to Maura.” The woman sets the chair down. “I could take you as far as the porch, if you want to hear how she started.”", zh: "“我姨妈。她走到树底下总要停一停，喘口气。故事也差不多讲到毛拉了。”女人放下椅子。“你要是想听她怎么开头，我可以陪你走到门廊那儿。”"}],
+      [{en: "Ask what to write beside the village church", zh: "问她村里这座教堂该怎么记"}, {en: "“Write ‘the one in the square’ first. People will know where to go.” She lifts a chair off the bottom step so somebody can pass. “If you put Maura beside Fosca, leave room for who told you about her.”", zh: "“先写‘广场上那座’，人家就知道往哪儿走。”她把最下面一级台阶上的椅子搬开，给路过的人让出地方。“要是你想把毛拉写在福斯卡旁边，也留一行，记下是谁跟你讲的。”"}]
     ]
   },
   {
